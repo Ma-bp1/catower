@@ -471,7 +471,7 @@ addBackdrop(timerText, 'topright')
     })
 
     let eventCalled = false
-    const cucumbersprites = ["cucumber", "cucumber2", "smashedPickle"]
+    const cucumbersprites = ["cucumber", "cucumber2"]
     var cucumberIndex = 0
     function makeCucumberFall(speed = 100) {
         cucumberEvent = true
@@ -482,9 +482,7 @@ addBackdrop(timerText, 'topright')
 
         const direction = target.sub(spawn).unit()
 
-        const angle = Math.atan2(-direction.x, direction.y) * 180 / Math.PI
-
-        
+        const angle = Math.atan2(-direction.x, direction.y) * 180 / Math.PI  
         
         const cucumber = add([
             sprite(cucumbersprites[cucumberIndex]),
@@ -494,7 +492,7 @@ addBackdrop(timerText, 'topright')
             anchor('center')
         ])
 
-        cucumberIndex -= 1
+        cucumberIndex = 1 - cucumberIndex
 
         cucumber.use(k.move(direction, speed))
         let hit = false
@@ -508,8 +506,7 @@ addBackdrop(timerText, 'topright')
 
         cucumber.onClick(() => {
             play('smashSFX')
-            cucumberIndex = 2
-            wait(1, destroy(cucumber))
+            destroy(cucumber)
         })
 
         cucumber.onUpdate(() => {
