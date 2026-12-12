@@ -1,8 +1,4 @@
-<img width="180" height="180" alt="logo (1)" src="https://github.com/user-attachments/assets/7a13520f-81d7-4165-afd4-306b79702b8e" />
-
-<img width="23" height="24" alt="fullHeart" src="https://github.com/user-attachments/assets/3e7dd810-33d9-4f0c-9f1a-c124fe8d599c" />
-<img width="23" height="24" alt="halfHeart2" src="https://github.com/user-attachments/assets/482f83ab-5ed5-4d98-bf55-abdf013f61a8" />
-<img width="23" height="24" alt="noHeart" src="https://github.com/user-attachments/assets/76ba3268-cbb2-4890-a9d2-565e1be6f331" />
+<img width="160" height="40" alt="catowerLogo" src="https://github.com/user-attachments/assets/7e504280-5510-4ee7-a19d-f30419c9a0c6" />
 
 Catower is a game where you play as a cat that must make a tower of cats in order to get a delicious fish treat!
 It's a laidback and chill game... or is it?
@@ -15,6 +11,10 @@ In our game there are:
 - And lots of cat stacking!
 
 This game was created for Jambler's Jam 2026
+
+<img width="23" height="24" alt="fullHeart" src="https://github.com/user-attachments/assets/3e7dd810-33d9-4f0c-9f1a-c124fe8d599c" />
+<img width="23" height="24" alt="halfHeart2" src="https://github.com/user-attachments/assets/482f83ab-5ed5-4d98-bf55-abdf013f61a8" />
+<img width="23" height="24" alt="noHeart" src="https://github.com/user-attachments/assets/76ba3268-cbb2-4890-a9d2-565e1be6f331" />
 
 # Contributors
 
