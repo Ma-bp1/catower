@@ -73,7 +73,7 @@ const minWidth = 32 * spriteScale
 const errorMargin = 1
 
 const catColors =  ['#ffffff', '#ffb36b', '#d9a679', '#9aa0a6', '#ffc0d9', '#c9b6ff', '#8a5a3c']
-const catTint = catColors[0]
+let catTint = catColors[0]
 
 function chooseNextTint()
 {
@@ -511,7 +511,6 @@ addBackdrop(timerText, 'topright')
             if (hit) return
             hit = true
             play('smashSFX')
-            cucumber.use(sprite("smashedPickle"))
             dealDamage(1)
             destroy(cucumber)
         })
