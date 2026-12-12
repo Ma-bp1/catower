@@ -72,9 +72,17 @@ const blockHeight = 24
 const minWidth = 32 * spriteScale
 const errorMargin = 1
 
+const catColors =  ['#ffffff', '#ffb36b', '#d9a679', '#9aa0a6', '#ffc0d9', '#c9b6ff', '#8a5a3c']
+const catTint = catColors[0]
 
+function chooseNextTint()
+{
+    let next
+    do {next = choose(catColors)} while (next === catTint)
+    return next
+}
 
-function drawCat(obj, length, from = 0, to = length) {
+function drawCat(obj, length, from = 0, to = length, tint = catTint) {
     var catColor = rand(rgb(255, 255, 255))
     const parts = []
     for (let x = 32; x < length; x += segmentSize) {
@@ -92,7 +100,8 @@ function drawCat(obj, length, from = 0, to = length) {
             sprite(part.name,
                 {
                     quad: k.quad((start - part.x) / part.size, 0, (end - start) / part.size, 1),
-                }),  
+                }),
+                color(tint)
         ])
 
     }
@@ -103,12 +112,12 @@ function buildCat(obj, w) {
     drawCat(obj, w / spriteScale)
 }
 
-function sliceCat(x, y, catWidth, offset, sliceWidth) {
+function sliceCat(x, y, catWidth, offset, sliceWidth, tint = catTint) {
     const piece = add([
         pos(x + offset, y),
         scale(spriteScale)
     ])
-    drawCat(piece, catWidth / spriteScale, offset / spriteScale, (offset + sliceWidth) / spriteScale)
+    drawCat(piece, catWidth / spriteScale, offset / spriteScale, (offset + sliceWidth) / spriteScale, tint)
     return piece
 }
 
@@ -139,8 +148,8 @@ function squash(obj, w, squashX = true, ammount = 0.25) {
 
 var lastBlock = null
 var towerBlocks = []
-function makeBlock(x, y, w, fullWidth = w, offset = 0) {
-    const visual = sliceCat(x - offset, y, fullWidth, offset, w)
+function makeBlock(x, y, w, fullWidth = w, offset = 0, tint = catTint) {
+    const visual = sliceCat(x - offset, y, fullWidth, offset, w, tint)
     const hitbox = add([
         k.rect(w, blockHeight),
         pos(x, y),
@@ -166,7 +175,7 @@ function restoreFullSize() {
         destroy(lastBlock.visual)
         destroy(lastBlock.hitbox)
         towerBlocks = towerBlocks.filter((b) => b !== lastBlock)
-        lastBlock = makeBlock(x, y, full)
+        lastBlock = makeBlock(x, y, full, lastBlock.tint)
         squash(lastBlock.visual, full)
         earlierBlock = { x, width: full }
     }
@@ -212,6 +221,7 @@ function placeBlock() {
     squash(lastBlock.visual, width)
     earlierBlock = { x, width: width }
     visualWidth = width
+    catTint = chooseNextTint()
     buildCat(cat, width)
     level++
     cat.pos.y = height() - blockHeight * level - 3
@@ -224,6 +234,7 @@ function placeBlock() {
 let cat
 
 scene("game", () => {
+    catTint = choose(catColors)
     towerBlocks = []
     health = maxHealth
     canCucumberFall = false
@@ -502,6 +513,7 @@ addBackdrop(timerText, 'topright')
             if (hit) return
             hit = true
             play('smashSFX')
+            cucumber.use(sprite("smashedPickle"))
             dealDamage(1)
             destroy(cucumber)
         })
