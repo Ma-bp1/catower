@@ -19,8 +19,8 @@ This game was created for Gambler's Jam 2026
 
 # The Team
 
-Nathan - Main Developer\
-Mariana - Co-developer\
+Nathan - Programmer\
+Mariana - Programmer\
 Milena - Artist\
 Stella - Artist\
 Jullia - Sound Designer
