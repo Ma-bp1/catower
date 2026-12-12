@@ -25,6 +25,7 @@ k.loadSprite('cucumber', 'sprites/pickle.png')
 k.loadSprite('cucumber2', 'sprites/pickle2.png')
 k.loadSprite('treat', 'sprites/treat.png')
 k.loadSprite('soundOn', 'sprites/soundOn.png')
+k.loadSprite('closeButton', 'sprites/closeButton.png')
 k.loadSprite('soundOff', 'sprites/soundOff.png')
 k.loadSprite('cucumberBubble', 'sprites/cucumberBubble.png')
 k.loadSound('clickSFX', 'sounds/clickSFX.mp3')
@@ -72,7 +73,7 @@ const blockHeight = 24
 const minWidth = 32 * spriteScale
 const errorMargin = 1
 
-const catColors =  ['#ffffff', '#ffb36b', '#d9a679', '#9aa0a6', '#ffc0d9', '#c9b6ff', '#8a5a3c']
+const catColors =  ['#ffffff', '#ffb36b', '#d9a679', '#6a88ee', '#5bd343', '#f34755', '#9dffff', '#a84ffc', '#9aa0a6', '#ffc0d9', '#c9b6ff', '#8a5a3c']
 let catTint = catColors[0]
 
 function chooseNextTint()
@@ -616,7 +617,73 @@ addBackdrop(timerText, 'topright')
 
 var SoundEnabled = true
 
-play('menu')
+let musicaMenu = play('menu', {
+    loop: true,
+    paused: false
+})
+
+let musicaCutscene = play('cutscene', {
+    loop: true,
+    paused: true
+})
+
+let musicaTema = play('main', {
+    loop: true,
+    paused: true
+})
+
+let musicaGameOver = play('gameOver', {
+    loop: true,
+    paused: true
+})
+
+let waitCardEvent = null
+let waitSoundEvent = null
+let shouldIgnoreCardEvent = false
+
+const handleCardClick = (callback, sound) => {
+    debug.log(sound)
+
+    if (sound) {
+        if(waitCardEvent) waitCardEvent.cancel() //cancela ação de fechamento
+        shouldIgnoreCardEvent = true
+        callback()
+        if(waitSoundEvent) waitSoundEvent.cancel()
+            waitSoundEvent = wait(0.4, ()=> {
+                shouldIgnoreCardEvent = false
+                waitSoundEvent = null
+        })
+        return
+    }
+
+    if (shouldIgnoreCardEvent) {
+        return
+    }
+
+    waitCardEvent = wait(0.2, callback)
+}
+
+let createSoundOnButton = () => {
+    return add([
+        sprite('soundOn'),
+        anchor('center'),
+        area(),
+        layer('ui'),
+        pos(42, 90)
+    ])
+}
+let createSoundOffButton = () => {
+    return add([
+        sprite('soundOff'),
+        anchor('center'),
+        area(),
+        layer('ui'),
+        pos(42, 90)
+    ])
+}
+
+let soundOn = null
+let soundOff = null
 
 scene("menu", () => {
 
@@ -680,7 +747,6 @@ scene("menu", () => {
     //settings button
     settingsButton.onClick(() => {
         play('clickSFX')
-
         const settingsCard = add([
             k.rect(150, 200, { radius: 5 }),
             outline(1, outlineColor),
@@ -689,16 +755,17 @@ scene("menu", () => {
             pos(center()),
             layer('ui'),
             opacity(1),
-            area(),
         ])
 
-        const soundOn = add([
-            sprite('soundOn'),
+        const closeSettings = add([
+            sprite('closeButton'),
             anchor('center'),
-            area(),
             layer('ui'),
-            pos(42, 90)
+            area(),
+            pos(140, 90)
         ])
+
+        closeSettings.onClick(() => debug.log('click'))
 
         const settingsCardText = settingsCard.add([
             text('CONTROLS\n\nPress spacebar to place cats\n\nClick on dill to squash it\n\nOn time attacks, be quick!\nIf you hesitate too much, the block falls down.', 
@@ -711,31 +778,35 @@ scene("menu", () => {
         ])
 
         //set sound
+        soundOn = createSoundOnButton()
         soundOn.onClick(()=> {
-            var soundEnabled = false
             play('clickSFX')
-            destroy(soundOn)
+             
+            if (SoundEnabled) {
+                SoundEnabled = false
+                soundOn.sprite = 'soundOff'
 
-            if (soundOn == false) {
-                const soundOff = add([
-                    sprite('soundOff'),
-                    anchor('center'),
-                    area(),
-                    pos(42, 90)
-                ])
+                musicaMenu.paused = true
+                musicaTema.paused = true
+                musicaGameOver.paused = true
+                musicaCutscene.paused = true
+            }
+            else {
+                SoundEnabled = true
+                soundOn.sprite = 'soundOn'
 
-                soundOff.onClick(()=> {
-                    soundOn = true
-                    play('clickSFX')
-                    destroy(soundOff)
-                })
-            }    
+                musicaMenu.paused = false
+            }
+            
+
         })
 
         settingsCard.fadeIn(0.2)
 
-        settingsCard.onClick(() => {  
+        closeSettings.onClick(()=> {
             destroy(settingsCard)
+            destroy(soundOn)
+            destroy(closeSettings)
         })
     })
 })
