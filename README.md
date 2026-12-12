@@ -1,4 +1,4 @@
-# Catower
+<img width="180" height="180" alt="logo (1)" src="https://github.com/user-attachments/assets/7a13520f-81d7-4165-afd4-306b79702b8e" />
 
 <img width="23" height="24" alt="fullHeart" src="https://github.com/user-attachments/assets/3e7dd810-33d9-4f0c-9f1a-c124fe8d599c" />
 <img width="23" height="24" alt="halfHeart2" src="https://github.com/user-attachments/assets/482f83ab-5ed5-4d98-bf55-abdf013f61a8" />
@@ -23,5 +23,10 @@ Mariana - Co-developer\
 Milena - Artist\
 Stella - Artist\
 Jullia - Sound Designer
+
+# Credits
+
+Font used: Tiny5 
+
 
 
