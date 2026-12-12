@@ -11,7 +11,7 @@ In our game there are:
 - Original artwork
 - And lots of cat stacking!
 
-This game was created for Gambler's Jam 2026
+This game was created for Gambler's Jam 2026, using KAPLAY
 
 <img width="23" height="24" alt="fullHeart" src="https://github.com/user-attachments/assets/3e7dd810-33d9-4f0c-9f1a-c124fe8d599c" />
 <img width="23" height="24" alt="halfHeart2" src="https://github.com/user-attachments/assets/482f83ab-5ed5-4d98-bf55-abdf013f61a8" />
