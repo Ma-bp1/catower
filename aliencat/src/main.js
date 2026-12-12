@@ -12,19 +12,28 @@ const k = kaplay({
 setLayers(["background", "game", "ui"], "game")
 
 k.loadRoot("./");
-k.loadFont("tiny5", "Tiny5-Regular.ttf")
+k.loadFont("tiny5", "fonts/Tiny5-Regular.ttf")
 k.loadSprite('background', "images/background.png")
-k.loadSprite("catHead", "sprites/catHead.png");
-k.loadSprite("catBody", "sprites/catBody.png");
-k.loadSprite("catBum", "sprites/catBum.png");
+k.loadSprite('homeBackground', 'images/homeBackground.png')
+k.loadSprite("catHead", "sprites/catHeadGreyscale.png");
+k.loadSprite("catBody", "sprites/catBodyGreyscale.png");
+k.loadSprite("catBum", "sprites/catBumGreyscale.png");
 k.loadSprite('cutscene1', 'images/cutscene1.png')
 k.loadSprite('cutscene2', 'images/cutscene2.png')
 k.loadSprite('cutscene3', 'images/cutscene3.png')
 k.loadSprite('cucumber', 'sprites/pickle.png')
 k.loadSprite('cucumber2', 'sprites/pickle2.png')
+k.loadSprite('treat', 'sprites/treat.png')
+k.loadSprite('soundOn', 'sprites/soundOn.png')
+k.loadSprite('soundOff', 'sprites/soundOff.png')
 k.loadSprite('cucumberBubble', 'sprites/cucumberBubble.png')
 k.loadSound('clickSFX', 'sounds/clickSFX.mp3')
 k.loadSound('smashSFX', 'sounds/smashSFX.mp3')
+k.loadSound('blockSFX', 'sounds/blockSFX.mp3')
+k.loadMusic('main', 'music/main.mp3')
+k.loadMusic('menu', 'music/menu.mp3')
+k.loadMusic('gameOver', 'music/gameOver.mp3')
+k.loadMusic('cutscene', 'music/cutscene.mp3')
 k.loadSprite("heartEmpty", "sprites/noHeart.png")
 k.loadSprite("heartHalf", "sprites/heartHalf.png")
 k.loadSprite("heartFull", "sprites/heartFull.png")
@@ -66,6 +75,7 @@ const errorMargin = 1
 
 
 function drawCat(obj, length, from = 0, to = length) {
+    var catColor = rand(rgb(255, 255, 255))
     const parts = []
     for (let x = 32; x < length; x += segmentSize) {
         parts.push({ name: "catBody", x, size: segmentSize, shown: Math.min(segmentSize, length - 32 - x) })
@@ -81,8 +91,8 @@ function drawCat(obj, length, from = 0, to = length) {
             pos(start - from, 0),
             sprite(part.name,
                 {
-                    quad: k.quad((start - part.x) / part.size, 0, (end - start) / part.size, 1)
-                })
+                    quad: k.quad((start - part.x) / part.size, 0, (end - start) / part.size, 1),
+                }),  
         ])
 
     }
@@ -312,8 +322,7 @@ scene("game", () => {
     let treatY = height() - fleeDistances[0] * pixelsPerMeter
 
     const treat = add([
-        k.rect(24, 24, { radius: 4 }),
-        color('#ff0000'),
+        sprite('treat'),
         anchor('center'),
         pos(width() / 2, treatY),
         rotate(0)
@@ -462,7 +471,7 @@ addBackdrop(timerText, 'topright')
     })
 
     let eventCalled = false
-    const cucumbersprites = ["cucumber", "cucumber2"]
+    const cucumbersprites = ["cucumber", "cucumber2", "smashedPickle"]
     var cucumberIndex = 0
     function makeCucumberFall(speed = 100) {
         cucumberEvent = true
@@ -478,8 +487,6 @@ addBackdrop(timerText, 'topright')
         
         
         const cucumber = add([
-            //to do
-            // make cucumber sprite cycle between cucumber 1 or 2
             sprite(cucumbersprites[cucumberIndex]),
             pos(spawn),
             rotate(angle),
@@ -487,7 +494,7 @@ addBackdrop(timerText, 'topright')
             anchor('center')
         ])
 
-        cucumberIndex = 1 - cucumberIndex
+        cucumberIndex -= 1
 
         cucumber.use(k.move(direction, speed))
         let hit = false
@@ -501,8 +508,8 @@ addBackdrop(timerText, 'topright')
 
         cucumber.onClick(() => {
             play('smashSFX')
-            //cucumber.sprite('smashedPickle')
-            destroy(cucumber)
+            cucumberIndex = 2
+            wait(1, destroy(cucumber))
         })
 
         cucumber.onUpdate(() => {
@@ -549,6 +556,7 @@ addBackdrop(timerText, 'topright')
     function tryPlace() {
         if (!isGameRunning || isFleeing || warningActive) return
         blockTimer = blockTime
+        play('blockSFX')
         if (placeBlock()) checkTreat()
         else endCard('Game Over', `The cat got too small =(\nyou stacked cats all the\nway to ${((level - 1) * 0.25).toFixed(2)} meters`)
 
@@ -598,15 +606,17 @@ addBackdrop(timerText, 'topright')
     })
 })
 
-scene("menu", () => {
+var SoundEnabled = true
 
+play('menu')
+
+scene("menu", () => {
 
     var outlineColor = Color.fromHex('#ffffff')
     var buttonColor = '#b16fdd'
 
     const background = add([
-        k.rect(180, 320),
-        color('#411e70'),
+        sprite('homeBackground'),
         layer('background'),
         pos(0, 0)
     ])
@@ -655,23 +665,68 @@ scene("menu", () => {
     ])
 
     playButton.onClick(() => {
+        play('clickSFX')
         go('cutscene0')
     })
 
+    //settings button
     settingsButton.onClick(() => {
+        play('clickSFX')
+
         const settingsCard = add([
             k.rect(150, 200, { radius: 5 }),
             outline(1, outlineColor),
             anchor('center'),
             color(buttonColor),
             pos(center()),
+            layer('ui'),
             opacity(1),
             area(),
         ])
 
+        const soundOn = add([
+            sprite('soundOn'),
+            anchor('center'),
+            area(),
+            layer('ui'),
+            pos(42, 90)
+        ])
+
+        const settingsCardText = settingsCard.add([
+            text('CONTROLS\n\nPress spacebar to place cats\n\nClick on dill to squash it\n\nOn time attacks, be quick!\nIf you hesitate too much, the block falls down.', 
+                {
+                    size: 10,
+                    width: 120
+                }),
+            anchor('center'),
+            pos(0, 24)
+        ])
+
+        //set sound
+        soundOn.onClick(()=> {
+            var soundEnabled = false
+            play('clickSFX')
+            destroy(soundOn)
+
+            if (soundOn == false) {
+                const soundOff = add([
+                    sprite('soundOff'),
+                    anchor('center'),
+                    area(),
+                    pos(42, 90)
+                ])
+
+                soundOff.onClick(()=> {
+                    soundOn = true
+                    play('clickSFX')
+                    destroy(soundOff)
+                })
+            }    
+        })
+
         settingsCard.fadeIn(0.2)
 
-        settingsCard.onClick(() => {
+        settingsCard.onClick(() => {  
             destroy(settingsCard)
         })
     })
