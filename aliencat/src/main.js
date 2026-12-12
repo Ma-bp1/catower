@@ -83,7 +83,6 @@ function chooseNextTint()
 }
 
 function drawCat(obj, length, from = 0, to = length, tint = catTint) {
-    var catColor = rand(rgb(255, 255, 255))
     const parts = []
     for (let x = 32; x < length; x += segmentSize) {
         parts.push({ name: "catBody", x, size: segmentSize, shown: Math.min(segmentSize, length - 32 - x) })
@@ -159,7 +158,7 @@ function makeBlock(x, y, w, fullWidth = w, offset = 0, tint = catTint) {
         opacity(0),
         "tower"
     ])
-    const block = { visual, hitbox, x, y, width: w }
+    const block = { visual, hitbox, x, y, width: w, tint }
     towerBlocks.push(block)
     return block
 }
@@ -175,7 +174,7 @@ function restoreFullSize() {
         destroy(lastBlock.visual)
         destroy(lastBlock.hitbox)
         towerBlocks = towerBlocks.filter((b) => b !== lastBlock)
-        lastBlock = makeBlock(x, y, full, lastBlock.tint)
+        lastBlock = makeBlock(x, y, full, full, 0, lastBlock.tint)
         squash(lastBlock.visual, full)
         earlierBlock = { x, width: full }
     }
