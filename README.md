@@ -14,6 +14,8 @@ In our game there are:
 - Original artwork
 - And lots of cat stacking!
 
+This game was created for Jambler's Jam 2026
+
 # Contributors
 
 Nathan - Main Developer\
