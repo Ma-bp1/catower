@@ -644,7 +644,7 @@ var SoundEnabled = true
 
 let musicaMenu = play('menu', {
     loop: true,
-    paused: false
+    paused: true
 })
 
 let musicaCutscene = play('cutscene', {
@@ -711,6 +711,7 @@ let soundOn = null
 let soundOff = null
 
 scene("menu", () => {
+    var isOnMenu = true
 
     var outlineColor = Color.fromHex('#ffffff')
     var buttonColor = '#b16fdd'
@@ -765,6 +766,7 @@ scene("menu", () => {
     ])
 
     playButton.onClick(() => {
+        isOnMenu = false
         play('clickSFX')
         go('cutscene0')
     })
@@ -824,6 +826,12 @@ scene("menu", () => {
             }
             
 
+        })
+
+        onUpdate(() => {
+            if(isOnMenu && SoundEnabled) {
+                musicaTema.paused = false
+            }
         })
 
         settingsCard.fadeIn(0.2)
