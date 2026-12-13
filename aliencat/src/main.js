@@ -190,6 +190,9 @@ function placeBlock() {
     let offset = 0
     if (level > 1) {
         const previousBlock = earlierBlock
+        if (!gameOver) {
+            musicaGameOver.paused = true
+        }
 
         if (Math.abs(x - previousBlock.x) <= errorMargin) {
             x = previousBlock.x
@@ -201,8 +204,14 @@ function placeBlock() {
             if (overlap < minWidth) {
                 fall(sliceCat(x, y, width, 0, width))
                 gameOver = true
+
+                if (SoundEnabled && gameOver) {
+                    musicaGameOver.paused = false
+                    musicaTema.paused = true
+                } else {
+                    musicaGameOver.paused = true
+                }
                 cat.hidden = true
-                gameOver = true
                 isGameRunning = false
                 return false
             }
@@ -247,6 +256,13 @@ scene("game", () => {
     level = 1
     earlierBlock = []
     let healthIndicators = []
+
+    if (SoundEnabled) {
+        musicaTema.paused = false
+        musicaCutscene.paused = true
+    } else {
+        musicaMenu.paused = true
+    }
 
     const heartCount = maxHealth / 2
     const heartSprites = ["heartEmpty", "heartHalf", "heartFull"]
@@ -557,8 +573,18 @@ addBackdrop(timerText, 'topright')
             b.add([text(label, { size: 10 }), anchor('center'), pos(0, 0), fixed()])
             b.onClick(action)
         }
-        cardButton("Play Again", 15, () => go('game'))
-        cardButton("Main Menu", 45, () => go('menu'))
+        cardButton("Play Again", 15, () => {
+            musicaGameOver.paused = true
+            go('game')
+        })
+        cardButton("Main Menu", 45, () => 
+            {
+                musicaGameOver.paused = true
+                if (SoundEnabled) {
+                    musicaMenu.paused = false
+                }
+                go('menu')
+            })
     }
 
     function tryPlace() {
@@ -764,7 +790,7 @@ scene("menu", () => {
             pos(140, 90)
         ])
 
-        closeSettings.onClick(() => debug.log('click'))
+        closeSettings.onClick(() => destroy(settingsCard))
 
         const settingsCardText = settingsCard.add([
             text('CONTROLS\n\nPress spacebar to place cats\n\nClick on dill to squash it\n\nOn time attacks, be quick!\nIf you hesitate too much, the block falls down.', 
@@ -834,6 +860,12 @@ cutsceneText.forEach((dialog, index) => {
 
     scene(`cutscene${index}`, () => {
         cutsceneLoaded = true
+        if (SoundEnabled && cutsceneLoaded) {
+            musicaCutscene.paused = false
+            musicaMenu.paused = true
+        } else {
+            musicaCutscene.paused = true
+        }
 
         if (cutsceneText.length - 1 == index) {
             isGameRunning = true
